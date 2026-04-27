@@ -1,0 +1,27 @@
+// ============================================================
+// db.js — MySQL Database Connection
+// ============================================================
+
+const mysql = require("mysql2");
+
+// Create a connection to the MySQL database
+// Update the credentials below to match your MySQL setup
+const db = mysql.createConnection({
+  host: "localhost",      // MySQL server host
+  user: "root",           // MySQL username (change if different)
+  password: "root123",           // MySQL password (change to your password)
+  database: "expense_tracker",  // Database name (must match database.sql)
+});
+
+// Test the connection when the server starts
+db.connect((err) => {
+  if (err) {
+    console.error("❌ Database connection failed:", err.message);
+    console.error("   Make sure MySQL is running and credentials are correct.");
+    process.exit(1); // Stop the server if DB is not reachable
+  }
+  console.log("✅ Connected to MySQL database: expense_tracker");
+});
+
+// Export the connection so it can be used in server.js
+module.exports = db;

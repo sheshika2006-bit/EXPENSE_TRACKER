@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ExpenseTrack — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset & Root ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0a0f;
+      --surface:   #12121a;
+      --border:    #1e1e2e;
+      --accent:    #6ee7b7;   /* emerald */
+      --accent2:   #818cf8;   /* indigo  */
+      --text:      #e2e8f0;
+      --muted:     #64748b;
+      --error:     #f87171;
+      --success:   #34d399;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ── Background grid ──────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(110,231,183,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(110,231,183,.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    /* ── Layout ───────────────────────────────────────────── */
+    .page {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* ── Left panel — branding ────────────────────────────── */
+    .brand-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px;
+      background: linear-gradient(135deg, #0d1117 0%, #0a0a0f 100%);
+      border-right: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-panel::after {
+      content: '';
+      position: absolute;
+      top: -120px; left: -120px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(110,231,183,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--accent);
+      margin-bottom: 60px;
+    }
+
+    .brand-headline {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(36px, 4vw, 52px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1px;
+      margin-bottom: 20px;
+    }
+
+    .brand-headline span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 320px;
+      line-height: 1.7;
+      margin-bottom: 48px;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .feature-list li::before {
+      content: '✦';
+      color: var(--accent);
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    /* ── Right panel — form ───────────────────────────────── */
+    .form-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 48px;
+    }
+
+    .form-box {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    /* ── Tabs ─────────────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 36px;
+      background: var(--surface);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0a0a0f;
+    }
+
+    /* ── Forms ────────────────────────────────────────────── */
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+
+    .form-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .form-desc {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(110,231,183,.12);
+    }
+
+    input::placeholder { color: #334155; }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: var(--accent);
+      color: #0a0a0f;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: opacity .2s, transform .1s;
+      margin-top: 6px;
+    }
+
+    .btn:hover { opacity: .88; }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ── Message banner ───────────────────────────────────── */
+    .msg {
+      padding: 11px 14px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .msg.error   { background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.3); color: var(--error); display: block; }
+    .msg.success { background: rgba(52,211,153,.1);  border: 1px solid rgba(52,211,153,.3);  color: var(--success); display: block; }
+
+    /* ── Responsive ───────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .page { grid-template-columns: 1fr; }
+      .brand-panel { display: none; }
+      .form-panel { padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ── Left: Branding ──────────────────────────────────── -->
+  <div class="brand-panel">
+    <div class="logo">⬡ ExpenseTrack</div>
+
+    <h1 class="brand-headline">
+      Your money,<br>
+      <span>under control.</span>
+    </h1>
+
+    <p class="brand-sub">
+      A simple and clean expense tracker to log, categorise,
+      and review every rupee you spend.
+    </p>
+
+    <ul class="feature-list">
+      <li>Log expenses with category & date</li>
+      <li>Edit or delete entries anytime</li>
+      <li>Clean dashboard view of all spending</li>
+      <li>Your data stays private to your account</li>
+    </ul>
+  </div>
+
+  <!-- ── Right: Auth Form ─────────────────────────────────── -->
+  <div class="form-panel">
+    <div class="form-box">
+
+      <!-- Tab switcher -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn"        onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- ── LOGIN FORM ───────────────────────────────────── -->
+      <div id="loginSection" class="form-section active">
+        <h2 class="form-title">Welcome back</h2>
+        <p class="form-desc">Sign in to see your expenses.</p>
+
+        <div id="loginMsg" class="msg"></div>
+
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" />
+        </div>
+
+        <button class="btn" onclick="handleLogin()">Sign In →</button>
+      </div>
+
+      <!-- ── REGISTER FORM ────────────────────────────────── -->
+      <div id="registerSection" class="form-section">
+        <h2 class="form-title">Create account</h2>
+        <p class="form-desc">Start tracking your expenses today.</p>
+
+        <div id="registerMsg" class="msg"></div>
+
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Alice Kumar" />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Choose a password" />
+        </div>
+
+        <button class="btn" onclick="handleRegister()">Create Account →</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Backend base URL ─────────────────────────────────────
+  const API = "http://localhost:3000";
+
+  // ── Tab switching ────────────────────────────────────────
+  function switchTab(tab) {
+    // Toggle sections
+    document.getElementById("loginSection").classList.toggle("active", tab === "login");
+    document.getElementById("registerSection").classList.toggle("active", tab === "register");
+
+    // Toggle button styles
+    document.querySelectorAll(".tab-btn").forEach((btn, i) => {
+      btn.classList.toggle("active", (i === 0 && tab === "login") || (i === 1 && tab === "register"));
+    });
+
+    // Clear messages
+    clearMsg("loginMsg");
+    clearMsg("registerMsg");
+  }
+
+  // ── Helper: show a message banner ───────────────────────
+  function showMsg(id, text, type) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = `msg ${type}`;
+  }
+
+  function clearMsg(id) {
+    const el = document.getElementById(id);
+    el.className = "msg";
+    el.textContent = "";
+  }
+
+  // ── LOGIN ────────────────────────────────────────────────
+  async function handleLogin() {
+    const email    = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    if (!email || !password) {
+      return showMsg("loginMsg", "Please fill in all fields.", "error");
+    }
+
+    try {
+      const res  = await fetch(`${API}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        return showMsg("loginMsg", data.error || "Login failed.", "error");
+      }
+
+      // Save session info to localStorage
+      localStorage.setItem("token",   data.token);
+      localStorage.setItem("userName", data.name);
+
+      // Redirect to dashboard
+      window.location.href = "dashboard.html";
+
+    } catch (err) {
+      showMsg("loginMsg", "Cannot reach server. Is the backend running?", "error");
+    }
+  }
+
+  // ── REGISTER ─────────────────────────────────────────────
+  async function handleRegister() {
+    const name     = document.getElementById("regName").value.trim();
+    const email    = document.getElementById("regEmail").value.trim();
+    const password = document.getElementById("regPassword").value;
+
+    if (!name || !email || !password) {
+      return showMsg("registerMsg", "Please fill in all fields.", "error");
+    }
+
+    try {
+      const res  = await fetch(`${API}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        return showMsg("registerMsg", data.error || "Registration failed.", "error");
+      }
+
+      showMsg("registerMsg", "Account created! Please sign in.", "success");
+
+      // Auto-switch to login tab after short delay
+      setTimeout(() => switchTab("login"), 1200);
+
+    } catch (err) {
+      showMsg("registerMsg", "Cannot reach server. Is the backend running?", "error");
+    }
+  }
+
+  // ── Redirect if already logged in ───────────────────────
+  if (localStorage.getItem("token")) {
+    window.location.href = "dashboard.html";
+  }
+
+  // ── Allow Enter key to submit forms ─────────────────────
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    const loginActive = document.getElementById("loginSection").classList.contains("active");
+    if (loginActive) handleLogin();
+    else             handleRegister();
+  });
+</script>
+
+</body>
+</html>
